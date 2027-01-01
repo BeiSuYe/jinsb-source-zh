@@ -1,0 +1,25 @@
+{
+ "id": "com.cyanide.appswitchergrid",
+ "name": "切换器网格",
+ "version": "1.0.0.1",
+ "author": "北塑野汉化整理",
+ "description": "将 应用 Switcher 切换为 苹果平板 风格的网格布局。下次打开 应用 Switcher 时生效。",
+ "section": "应用切换器",
+ "prefs": [
+  {
+   "key": "style",
+   "title": "切换器样式",
+   "kind": "choice",
+   "options": [
+    "网格",
+    "卡组"
+   ],
+   "default": "网格"
+  },
+  {
+   "kind": "note",
+   "title": "更改此设置后再次打开应用切换器。"
+  }
+ ],
+ "script": "// App Switcher Grid - ported from Cyanide's appswitchergrid.m.\n// Overrides -[SBAppSwitcherSettings switcherStyle] to return 2 (grid) or 1 (deck).\n// When the tweak is switched off in jinsb, the hook passes through to orig().\n\nfunction selectedStyle() {\n  return String(pref(\"style\") || \"网格\") === \"卡组\" ? 1 : 2;\n}\n\nconst ok = hook(\"SBAppSwitcherSettings\", \"switcherStyle\", (self, orig) => {\n  return selectedStyle();\n});\n\nif (ok) {\n  log(\"enabled (\" + (selectedStyle() === 2 ? \"网格\" : \"卡组\") + \")\");\n} else {\n  log(\"SBAppSwitcherSettings.switcherStyle is not available on this build\");\n}\n\nonPrefs(() => {\n  log(\"style set to \" + (selectedStyle() === 2 ? \"网格\" : \"卡组\"));\n});\n\nonSwitch(on => {\n  log(on ? \"enabled\" : \"disabled (stock style resumes on next switcher open)\");\n});\n"
+}
