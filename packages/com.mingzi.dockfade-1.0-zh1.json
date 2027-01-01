@@ -1,0 +1,25 @@
+{
+ "id": "com.mingzi.dockfade",
+ "name": "程序坞 背景淡化",
+ "version": "1.0-zh1.1",
+ "author": "北塑野汉化整理",
+ "description": "调节 程序坞 背景强度，0 为完全透明、100 为保持原样。（同类「程序坞 背景透明」8 选 1，勿同时启用）",
+ "section": "程序坞",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "程序坞背景不透明度（%）",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "设为0可完全隐藏程序坞背景。对于 苹果手机 Duo、苹果平板 的悬浮程序坞，请使用内置源的透明程序坞。"
+  }
+ ],
+ "script": "// DockFade - scales the alpha of the dock background.\n// SpringBoard sets that alpha through -[SBDockView setBackgroundAlpha:]; the hook scales every value it sets,\n// so the setting also survives rotation, theme changes and a dock that is built again.\n\nhook(\"SBDockView\", \"setBackgroundAlpha:\", (self, orig, alpha) => {\n  orig(alpha * Number(pref(\"opacity\")) / 100);\n});\n\n// The dock that is on screen already got its alpha before the settings changed. Setting it to 1 again passes\n// through the hook above (with the tweak switched off the hook passes it on unchanged, so this also restores it).\nfunction refresh() {\n  for (const dock of views(\"SBDockView\")) {\n    try {\n      if (dock.respondsToSelector_(\"setBackgroundAlpha:\")) dock.setBackgroundAlpha_(1);\n    } catch (e) { log(\"dock not updated: \" + e); }\n  }\n}\nrefresh();\nonPrefs(refresh);\nonSwitch(refresh);\n",
+ "only": "bar"
+}
